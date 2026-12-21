@@ -1,0 +1,12 @@
+# Local spreadsheets & raw exports (keep private, never push to GitHub)
+*.xlsx
+*.xls
+*.csv
+*.tsv
+ropar_teachers_sheet.*
+
+# Local scratch / notes
+md
+*.log
+.DS_Store
+Thumbs.db

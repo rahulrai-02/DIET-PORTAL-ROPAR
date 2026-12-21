@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ropar District Teachers Portal — Live Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Institutional Header -->
+  <header class="inst-header">
+    <div class="container inst-header-inner">
+      <div class="inst-logo-left">
+        <div class="emblem-circle">RPR</div>
+      </div>
+
+      <div class="inst-title-center">
+        <h1>TEACHERS TRAINING IN ICT &amp; DIGITAL INITIATIVES</h1>
+        <div class="inst-sub">District Rupnagar (Ropar) • Capacity Building Programme</div>
+        <div class="inst-collab">IN COLLABORATION WITH SCERT PUNJAB &amp; NIELIT ROPAR</div>
+      </div>
+
+      <div class="inst-actions-right"></div>
+    </div>
+  </header>
+
+  <!-- Dark Navy Navigation Bar -->
+  <nav class="dark-navbar" aria-label="Primary Navigation">
+    <div class="container dark-navbar-inner">
+      <button class="nav-btn active" data-tab="analytics">LIVE DASHBOARD</button>
+      <button class="nav-btn" data-tab="directory">TEACHERS DIRECTORY</button>
+      <button class="nav-btn" data-tab="admin">ADMIN PORTAL</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <div id="syncErrorBanner" class="hint-box hidden" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;margin-bottom:18px;"></div>
+
+    <!-- TAB 1: LIVE DASHBOARD -->
+    <section id="tab-analytics" class="tab-panel active">
+      <!-- Centered Filter Pills -->
+      <div class="center-filters">
+        <select id="dashFilterBatch" class="pill-select"><option value="">All Batches</option></select>
+        <select id="dashFilterTrack" class="pill-select"><option value="">All Tracks</option></select>
+        <button id="dashResetBtn" class="btn btn-outline btn-sm">Reset</button>
+      </div>
+
+      <!-- 5 Color-Topped KPI Cards -->
+      <div class="kpi-grid-5" id="kpiGrid">
+        <div class="kpi-card-top accent-blue">
+          <div class="kpi-num" id="kpiTotal">0</div>
+          <div class="kpi-title">TOTAL TEACHERS</div>
+          <div class="kpi-caption">Unique educators</div>
+        </div>
+        <div class="kpi-card-top accent-green">
+          <div class="kpi-num" id="kpiBatches">0</div>
+          <div class="kpi-title">BATCHES</div>
+          <div class="kpi-caption">Active cohorts</div>
+        </div>
+        <div class="kpi-card-top accent-amber">
+          <div class="kpi-num" id="kpiVerified">0</div>
+          <div class="kpi-title">VERIFIED / IN-SERVICE</div>
+          <div class="kpi-caption">Across Ropar</div>
+        </div>
+        <div class="kpi-card-top accent-pink">
+          <div class="kpi-num" id="kpiOrgs">0</div>
+          <div class="kpi-title">SCHOOLS</div>
+          <div class="kpi-caption">Represented</div>
+        </div>
+        <div class="kpi-card-top accent-cyan">
+          <div class="kpi-num" id="kpiShowing">0</div>
+          <div class="kpi-title">SHOWING</div>
+          <div class="kpi-caption">Filtered records</div>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Dashboard Grid -->
+      <div class="dash-main-grid">
+        <!-- Left: Geographical Map -->
+        <div class="card map-panel">
+          <div class="panel-header-row">
+            <h3 class="panel-title">RUPNAGAR (ROPAR) MAP</h3>
+            <div class="map-stat-badges">
+              <div class="stat-pill-light">
+                <span class="stat-val" id="mapAttendedVal">0</span>
+                <span class="stat-lbl">ATTENDED</span>
+              </div>
+              <div class="stat-pill-dark">
+                <span class="stat-val">103</span>
+                <span class="stat-lbl">TARGET</span>
+              </div>
+            </div>
+          </div>
+          <div id="roparMap" class="ropar-map"></div>
+          <div class="map-footer-note" id="mapCountLabel">0 locations mapped</div>
+        </div>
+
+        <!-- Right: Stacked Charts & Summary -->
+        <div class="dash-right-col">
+          <div class="card">
+            <div class="panel-header-row">
+              <h3 class="panel-title">HEADCOUNT BY RESOURCE CENTRE / BATCH</h3>
+            </div>
+            <div class="chart-box-sm"><canvas id="chartBatch"></canvas></div>
+          </div>
+
+          <div class="card data-summary-card">
+            <div class="panel-header-row">
+              <h3 class="panel-title">DATA SUMMARY</h3>
+              <div class="dots-indicator"><span></span><span></span><span></span><span class="active"></span></div>
+            </div>
+            <div id="dataSummaryBody" class="data-summary-body">
+              <div class="summary-icon">📈</div>
+              <div class="summary-heading">Data Automatically Synced</div>
+              <p class="muted" id="summarySyncText">These analytics represent the live deployment status from your Google Sheet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Charts Row -->
+      <div class="insights-grid" style="margin-top:18px;">
+        <div class="card">
+          <h3 class="panel-title">TEACHERS BY TRACK</h3>
+          <div class="chart-box-sm"><canvas id="chartTrack"></canvas></div>
+        </div>
+        <div class="card">
+          <h3 class="panel-title">TOP SCHOOLS / CENTRES</h3>
+          <div class="chart-box-sm"><canvas id="chartCentre"></canvas></div>
+        </div>
+        <div class="card">
+          <h3 class="panel-title">TRAINING TIMELINE</h3>
+          <div class="chart-box-sm"><canvas id="chartTimeline"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TEACHERS DIRECTORY -->
+    <section id="tab-directory" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Teachers Directory — District Rupnagar</h2>
+          <p class="muted">Consolidated unique educators (teachers serving two schools are merged with all schools listed).</p>
+        </div>
+        <div class="view-toggle">
+          <button id="viewCardsBtn" class="btn btn-sm btn-primary">Cards</button>
+          <button id="viewTableBtn" class="btn btn-sm btn-outline">Table</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="searchInput" class="input" placeholder="Search name, school, designation, email, ID..." />
+        <select id="filterTrack" class="select"><option value="">All Tracks</option></select>
+        <select id="filterLevel" class="select"><option value="">All Levels</option></select>
+        <select id="filterBatch" class="select"><option value="">All Batches</option></select>
+        <select id="filterStatus" class="select"><option value="">All Statuses</option></select>
+        <button id="resetFiltersBtn" class="btn btn-outline btn-sm">Reset</button>
+      </div>
+
+      <div class="results-meta">
+        <span id="directoryCount">Showing 0 teachers</span>
+      </div>
+
+      <div id="teachersCards" class="teachers-grid"></div>
+
+      <div id="teachersTableWrap" class="table-wrap hidden">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>S.No.</th>
+              <th>ID / Token</th>
+              <th>Name</th>
+              <th>Designation &amp; Dept</th>
+              <th>Organisation</th>
+              <th>Track / Level / Batch</th>
+              <th>Resource Centre</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="teachersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: ADMIN PORTAL -->
+    <section id="tab-admin" class="tab-panel">
+      <div id="adminLoginBox" class="admin-login-card">
+        <h2>Admin Portal Access</h2>
+        <p class="muted">
+          Enter your Google Apps Script Admin PIN to unlock full teacher records (including contact &amp; Aadhar)
+          and update teacher statuses directly in your Google Sheet.
+        </p>
+        <form id="adminLoginForm" class="admin-login-form">
+          <input type="password" id="adminPinInput" class="input" placeholder="Enter Admin PIN" required />
+          <button type="submit" class="btn btn-primary">Unlock Admin</button>
+        </form>
+        <div id="adminLoginError" class="error-text hidden"></div>
+      </div>
+
+      <div id="adminWorkspace" class="hidden">
+        <div class="section-header">
+          <div>
+            <h2>Admin Workspace</h2>
+            <p class="muted">Manage teacher statuses and import/export sheet data.</p>
+          </div>
+          <div class="admin-toolbar">
+            <span id="connectionPill" class="status-pill live">Live</span>
+            <button id="openConnectBtn" class="btn btn-outline btn-sm">Sheet URL</button>
+            <button id="exportCsvBtn" class="btn btn-outline btn-sm">Export CSV</button>
+            <label class="btn btn-outline btn-sm file-label">
+              Import CSV / TSV
+              <input type="file" id="importFileInput" accept=".csv,.tsv,.txt,.json" hidden />
+            </label>
+            <button id="adminLogoutBtn" class="btn btn-danger btn-sm">Lock Admin</button>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="card">
+            <h3>Teacher Records &amp; Status Manager</h3>
+            <input type="search" id="adminSearchInput" class="input mb-12" placeholder="Filter teachers by name, ID, contact, status..." />
+            <div class="table-wrap admin-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>S.No.</th>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Contact</th>
+                    <th>Aadhar</th>
+                    <th>Track / Batch</th>
+                    <th>Status</th>
+                    <th>Save</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Teacher Profile Modal -->
+  <div id="teacherModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="teacherModal"></div>
+    <div class="modal-dialog modal-lg">
+      <button class="modal-close" data-close="teacherModal" aria-label="Close">&times;</button>
+      <div id="teacherModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Connect Google Sheet Modal -->
+  <div id="connectModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="connectModal"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" data-close="connectModal" aria-label="Close">&times;</button>
+      <h3>Connect Google Sheet (Apps Script)</h3>
+      <p class="muted">
+        Paste your deployed Google Apps Script Web App URL below to sync live data from your Google Sheet.
+      </p>
+      <form id="connectForm" class="stack-form">
+        <input type="url" id="appsScriptUrlInput" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save &amp; Sync</button>
+        </div>
+      </form>
+      <div class="hint-box">
+        <strong>Note:</strong> Deploy your Google Apps Script as a Web App (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>) and paste the <code>/exec</code> URL above.
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
