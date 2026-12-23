@@ -102,14 +102,18 @@
     const order = [];
 
     rawList.forEach((row, idx) => {
-      const aadharDigits = String(row.aadhar || '').replace(/\D/g, '');
-      const contactDigits = String(row.contact || '').replace(/\D/g, '').slice(-10);
+      const rawAad = String(row.aadhar || '').trim();
+      const rawMob = String(row.contact || '').trim();
+      const aadharDigits = /e\+/i.test(rawAad) ? '' : rawAad.replace(/\D/g, '');
+      const contactDigits = /e\+/i.test(rawMob) ? '' : rawMob.replace(/\D/g, '').slice(-10);
+      const validAadhar = aadharDigits.length >= 8 && !/0{5,}$/.test(aadharDigits);
+      const validContact = contactDigits.length === 10 && !/0{5,}$/.test(contactDigits);
       const emailNorm = String(row.email || '').trim().toLowerCase();
       const nameNorm = String(row.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
-      const personKey = aadharDigits.length >= 8
+      const personKey = validAadhar
         ? 'aadhar:' + aadharDigits
-        : contactDigits.length === 10
+        : validContact
           ? 'mob:' + contactDigits
           : emailNorm
             ? 'email:' + emailNorm
