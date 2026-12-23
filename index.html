@@ -115,9 +115,12 @@
               <div class="dots-indicator"><span></span><span></span><span></span><span class="active"></span></div>
             </div>
             <div id="dataSummaryBody" class="data-summary-body">
-              <div class="summary-icon">📈</div>
-              <div class="summary-heading">Data Automatically Synced</div>
-              <p class="muted" id="summarySyncText">These analytics represent the live deployment status from your Google Sheet.</p>
+              <div class="summary-icon" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              </div>
+              <div class="summary-heading">Live Cohort Summary</div>
+              <p class="muted" id="summarySyncText">Connect your Google Sheet in Admin Portal to view live analytics.</p>
+              <div id="summaryBatchPills" class="summary-batch-pills"></div>
             </div>
           </div>
         </div>
@@ -193,12 +196,15 @@
       <div id="adminLoginBox" class="admin-login-card">
         <h2>Admin Portal Access</h2>
         <p class="muted">
-          Enter your Google Apps Script Admin PIN to unlock full teacher records (including contact &amp; Aadhar)
-          and update teacher statuses directly in your Google Sheet.
+          Enter your Google Apps Script Web App URL and Admin PIN to connect the live sheet,
+          unlock full teacher records, and update statuses.
         </p>
-        <form id="adminLoginForm" class="admin-login-form">
-          <input type="password" id="adminPinInput" class="input" placeholder="Enter Admin PIN" required />
-          <button type="submit" class="btn btn-primary">Unlock Admin</button>
+        <form id="adminLoginForm" class="stack-form" style="margin-top:14px;">
+          <input type="url" id="adminScriptUrlInput" class="input" placeholder="Apps Script Web App URL (https://script.google.com/macros/s/.../exec)" />
+          <div class="admin-login-form" style="margin-top:0;">
+            <input type="password" id="adminPinInput" class="input" placeholder="Enter Admin PIN" required />
+            <button type="submit" class="btn btn-primary">Unlock Admin</button>
+          </div>
         </form>
         <div id="adminLoginError" class="error-text hidden"></div>
       </div>

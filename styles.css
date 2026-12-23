@@ -307,8 +307,32 @@ body {
   padding: 14px 10px;
 }
 
-.summary-icon { font-size: 2rem; margin-bottom: 6px; }
+.summary-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #eff6ff;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+}
 .summary-heading { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+.summary-batch-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 10px;
+}
+.batch-pill {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+}
 
 .insights-grid {
   display: grid;

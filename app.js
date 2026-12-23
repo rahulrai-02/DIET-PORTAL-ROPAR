@@ -454,7 +454,15 @@
       const multiSchoolCount = data.filter(t => t.organisations && t.organisations.length > 1).length;
       $('#summarySyncText').textContent = state.teachers.length
         ? `${data.length} unique teachers shown${multiSchoolCount ? ` (${multiSchoolCount} serving multiple schools merged)` : ''}. Live from Google Sheet.`
-        : 'Connect your Google Sheet to view live analytics.';
+        : 'Connect your Google Sheet in Admin Portal to view live analytics.';
+    }
+    if ($('#summaryBatchPills')) {
+      const b1 = data.filter(t => t.batch_index === 'Batch 1').length;
+      const b2 = data.filter(t => t.batch_index === 'Batch 2').length;
+      const b3 = data.filter(t => t.batch_index === 'Batch 3').length;
+      $('#summaryBatchPills').innerHTML = data.length
+        ? `<span class="batch-pill">Batch 1: ${b1}</span><span class="batch-pill">Batch 2: ${b2}</span><span class="batch-pill">Batch 3: ${b3}</span>`
+        : '';
     }
 
     // 1. Geographical Map (Leaflet)
@@ -791,8 +799,17 @@
       loadData();
     });
 
+    if ($('#adminScriptUrlInput')) {
+      $('#adminScriptUrlInput').value = state.scriptUrl;
+    }
+
     $('#adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const urlInput = $('#adminScriptUrlInput')?.value.trim();
+      if (urlInput) {
+        state.scriptUrl = urlInput;
+        localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, urlInput);
+      }
       const pin = $('#adminPinInput').value.trim();
       const errEl = $('#adminLoginError');
       errEl.classList.add('hidden');
